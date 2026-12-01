@@ -21,6 +21,7 @@ export PROMPT_HOME_HOST=Eriks-BigMac-Pro
 export BIT_HOME="$HOME/tungsten/bits"
 export BUNDLE_COOLDOWN=7
 export RUBY_YJIT_ENABLE=1
+export DENO_SQLITE_PATH=/opt/homebrew/opt/sqlite/lib/libsqlite3.dylib
 
 export FULLNAME="Erik Peterson"
 export EMAIL="thecompanygardener@gmail.com"
