@@ -61,6 +61,12 @@ alias psql='PAGER=$DOTFILES/bin/vimpager psql'
 
 alias screen="screen -U"
 
+# Mac mini (192.168.1.74, by IP: its name only resolves on the home LAN):
+# Eternal Terminal + iTerm2 tmux integration, session "main"
+# --terminal-path: non-interactive ssh on the mini has no /opt/homebrew/bin; the
+# command goes after the host (et 7.1's -c is the ssh cipher, not a command)
+alias mini='et --terminal-path /opt/homebrew/bin/etterminal 192.168.1.74 tmux -CC new -A -s main'
+
 alias fig=figlet
 
 alias python=python3

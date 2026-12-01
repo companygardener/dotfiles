@@ -48,6 +48,14 @@
 	<false/>
 	<key>ClosingHotkeySwitchesSpaces</key>
 	<false/>
+	<key>ClosingTmuxTabKillsTmuxWindows</key>
+	<true/>
+	<key>ClosingTmuxTabKillsTmuxWindows_selection</key>
+	<integer>1</integer>
+	<key>ClosingTmuxWindowKillsTmuxWindows</key>
+	<true/>
+	<key>ClosingTmuxWindowKillsTmuxWindows_selection</key>
+	<integer>1</integer>
 	<key>CodeReviewSavedPrompts</key>
 	<data>
 	W3sidXVpZCI6Ijc1RjZGREJCLTREMTYtNDQzRi1BOEFCLTQxQzgyMTAwOTY0NiIsInRl
