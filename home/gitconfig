@@ -152,10 +152,10 @@
   graphviz   = "!f() { echo 'digraph git {' ; git log --pretty='format:  %h -> { %p }' \"$@\" | sed 's/[0-9a-f][0-9a-f]*/\"&\"/g' ; echo '}'; }; f"
   h          = help
   irb        = rebase --interactive
-  l          = "!git -c core.pager='less -FXRS' log --date=short --pretty='%C(bold magenta)%<(10)%h%C(reset) %C(green)%cd%C(reset)  %C(bold green)%<(16,trunc)%aN%C(reset)  %s%C(yellow)%d%C(reset)' \"$@\""
-  lc         = "!git -c core.pager='less -FXRS' log --date=short --pretty='%C(bold magenta)%<(10)%h%C(reset) %C(green)%cd%C(reset)  %C(bold green)%<(16,trunc)%cN%C(reset)  %s%C(yellow)%d%C(reset)' \"$@\""
+  l          = "!f() { git -c core.pager='less -FXRS' log --date=short --pretty='%C(bold magenta)%<(10)%h%C(reset) %C(green)%cd%C(reset)  %C(bold green)%<(16,trunc)%aN%C(reset)  %s%C(yellow)%d%C(reset)' \"$@\"; }; f"
+  lc         = "!f() { git -c core.pager='less -FXRS' log --date=short --pretty='%C(bold magenta)%<(10)%h%C(reset) %C(green)%cd%C(reset)  %C(bold green)%<(16,trunc)%cN%C(reset)  %s%C(yellow)%d%C(reset)' \"$@\"; }; f"
   lg         = log --graph --abbrev-commit --pretty='%C(bold magenta)%h %C(reset)%C(green)[%cr] %C(reset)%s %C(bold green)%an%C(reset)%C(yellow)%d'
-  lga        = "!git log --graph --pretty='	%C(bold magenta)%h	%C(reset)%C(green)%cr	%C(reset)%s %C(bold green)%an%C(reset)%C(yellow)%d' $* | column -t -s '\t' | less -FXRS"
+  lga        = "!f() { git log --graph --pretty='	%C(bold magenta)%h	%C(reset)%C(green)%cr	%C(reset)%s %C(bold green)%an%C(reset)%C(yellow)%d' \"$@\" | column -t -s '\t' | less -FXRS; }; f"
   lr         = log --graph --abbrev-commit --pretty='%C(bold magenta)%h %C(reset)%C(green)[%cr] %C(reset)%s %C(bold green)%an%C(reset)%C(yellow)%d' -20
   i          = ls-files --exclude-standard --ignored --others
   ls-ignored = ls-files --exclude-standard --ignored --others
