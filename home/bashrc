@@ -16,7 +16,7 @@ export DOTFILES="$HOME/.dotfiles/companygardener"
 if [[ -e /opt/homebrew/opt/chruby/share/chruby/chruby.sh ]]; then
   . /opt/homebrew/opt/chruby/share/chruby/chruby.sh
   . /opt/homebrew/opt/chruby/share/chruby/auto.sh
-  chruby ruby-4.0.6 # keep in sync with zshrc
+  chruby ruby-4.0.10 # keep in sync with zshrc
 fi
 
 shopt -s checkwinsize
