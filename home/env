@@ -15,6 +15,9 @@ export VISUAL=vim
 
 export DOTFILES="$HOME/.dotfiles/companygardener"
 
+# The home laptop; on any other machine the prompt shows the hostname in white on red
+export PROMPT_HOME_HOST=Eriks-BigMac-Pro
+
 export BIT_HOME="$HOME/tungsten/bits"
 export BUNDLE_COOLDOWN=7
 export RUBY_YJIT_ENABLE=1
