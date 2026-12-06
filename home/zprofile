@@ -13,3 +13,7 @@
 [[ -e ~/.zprofile.local ]] && source ~/.zprofile.local || true
 
 # vim: ft=zsh
+
+
+# Added by Antigravity CLI installer
+export PATH="/Users/erik/.local/bin:$PATH"

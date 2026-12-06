@@ -138,3 +138,10 @@ fi
 [[ -e ~/.zshrc.local ]] && source ~/.zshrc.local || true
 
 # vim: ft=zsh
+
+# Darkbloom
+export PATH="$HOME/.darkbloom/bin:$PATH"
+
+
+# Added by Antigravity CLI installer
+export PATH="/Users/erik/.local/bin:$PATH"

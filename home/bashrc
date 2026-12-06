@@ -32,3 +32,7 @@ if [[ -f "$HOME/.bashrc.local" ]]; then
 fi
 
 . $DOTFILES/bash/config
+
+
+# Added by Antigravity CLI installer
+export PATH="/Users/erik/.local/bin:$PATH"

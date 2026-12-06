@@ -19,3 +19,7 @@
 [[ -n $PS1 ]] && [[ -e ~/.bashrc ]] && source ~/.bashrc
 
 # vim: ft=sh
+
+
+# Added by Antigravity CLI installer
+export PATH="/Users/erik/.local/bin:$PATH"
