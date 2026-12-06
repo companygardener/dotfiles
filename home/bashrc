@@ -16,6 +16,10 @@ export DOTFILES="$HOME/.dotfiles/companygardener"
 if [[ -e /opt/homebrew/opt/chruby/share/chruby/chruby.sh ]]; then
   . /opt/homebrew/opt/chruby/share/chruby/chruby.sh
   . /opt/homebrew/opt/chruby/share/chruby/auto.sh
+  for d in /opt/homebrew/Cellar/ruby/* /opt/homebrew/Cellar/ruby@*/*; do
+    [[ -d "$d" ]] && RUBIES+=("$d")
+  done
+  unset d
   chruby ruby-4.0.10 # keep in sync with zshrc
 fi
 
