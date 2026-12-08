@@ -126,8 +126,8 @@ chruby ruby-4.0.10
 setopt prompt_subst
 RPROMPT='%{$fg[red]%}${RUBY_VERSION}%{$reset_color%} '${RPROMPT}
 
-# Hostname in white on red on any machine but $PROMPT_HOME_HOST (see ~/.env)
-if [[ ${HOST%%.*} != "$PROMPT_HOME_HOST" ]]; then
+# Hostname in white on red when connected over SSH
+if [[ -n $SSH_CONNECTION ]]; then
   PROMPT='%F{white}%K{red} %m %k%f '$PROMPT
 fi
 

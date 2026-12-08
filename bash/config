@@ -5,8 +5,8 @@ SSH2_ip=$(echo $SSH2_CLIENT | awk '{print $1 }')
 
 if hostname | grep -E '\.(obr|nut|nav)' > /dev/null 2>&1; then
   HOST="@\[${WHITE}${BRED}\]\H\[${NO_COLOR}\]"
-elif [ "$(hostname -s)" != "$PROMPT_HOME_HOST" ]; then
-  # Any machine but the home laptop (see ~/.env): hostname in white on red
+elif [ -n "$SSH_CONNECTION" ]; then
+  # Connected over SSH: hostname in white on red
   HOST="@\[${WHITE}${BRED}\]\h\[${NO_COLOR}\]"
 else
   HOST=""
