@@ -1,0 +1,51 @@
+# Append Homebrew-installed Rubies (ruby and ruby@* formulae) to chruby's RUBIES
+# via ruby-<version> symlinks so chruby displays and matches them consistently
+# with ~/.rubies entries. Skips versions already present in RUBIES.
+# Sourced from ~/.zshrc and ~/.bashrc after chruby.sh is loaded.
+
+_chruby_add_brew_rubies() {
+  if [ -n "$ZSH_VERSION" ]; then
+    setopt local_options null_glob
+  fi
+
+  local cellar="${HOMEBREW_CELLAR:-/opt/homebrew/Cellar}"
+  local cache="${XDG_CACHE_HOME:-$HOME/.cache}/chruby-brew"
+  local dir name link existing dup
+
+  if [[ -d "$cache" ]]; then
+    for link in "$cache"/*; do
+      if [[ -L "$link" && ! -x "$link/bin/ruby" ]]; then
+        rm -f "$link"
+      fi
+    done
+  fi
+
+  for dir in "$cellar"/ruby/* "$cellar"/ruby@*/*; do
+    dir="${dir%%/}"
+    [[ -x "$dir/bin/ruby" ]] || continue
+
+    name="ruby-${dir##*/}"
+    link="$cache/$name"
+    dup=0
+
+    for existing in "${RUBIES[@]}"; do
+      existing="${existing%%/}"
+      if [[ "${existing##*/}" == "$name" ]]; then
+        [[ "$existing" != "$link" && -L "$link" ]] && rm -f "$link"
+        dup=1
+        break
+      fi
+    done
+    (( dup )) && continue
+
+    [[ -d "$cache" ]] || mkdir -p "$cache"
+    if [[ ! -L "$link" || ! "$link" -ef "$dir" ]]; then
+      ln -sfn "$dir" "$link"
+    fi
+    RUBIES+=("$link")
+  done
+}
+_chruby_add_brew_rubies
+unset -f _chruby_add_brew_rubies
+
+# vim: ft=sh

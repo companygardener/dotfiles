@@ -119,7 +119,7 @@ source $ZSH/oh-my-zsh.sh
 . $DOTFILES/zsh/aliases
 
 # Ruby
-RUBIES+=(/opt/homebrew/Cellar/ruby/*(N/) /opt/homebrew/Cellar/ruby@*/*(N/))
+. $DOTFILES/sh/chruby
 chruby ruby-4.0.10
 
 # Show ruby version in prompt (right of cwd, red)
