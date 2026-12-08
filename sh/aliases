@@ -65,7 +65,18 @@ alias screen="screen -U"
 # Eternal Terminal + iTerm2 tmux integration, session "main"
 # --terminal-path: non-interactive ssh on the mini has no /opt/homebrew/bin; the
 # command goes after the host (et 7.1's -c is the ssh cipher, not a command)
-alias mini='et --terminal-path /opt/homebrew/bin/etterminal 192.168.1.74 tmux -CC new -A -s main'
+# Refuses inside tmux: an iTerm2 -CC window is a tmux pane on the mini, and et
+# starts a fresh shell without $TMUX, so tmux's own nesting check never fires;
+# the new control client then attaches to the pane it runs in and floods it with
+# its own %output, re-escaped on every pass.
+unalias mini 2>/dev/null
+mini() {
+  if [[ -n $TMUX ]]; then
+    echo "mini: already inside tmux (this window is a tmux pane); open a plain iTerm2 tab" >&2
+    return 1
+  fi
+  et --terminal-path /opt/homebrew/bin/etterminal 192.168.1.74 tmux -CC new -A -s main
+}
 
 alias fig=figlet
 
