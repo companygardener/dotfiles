@@ -69,13 +69,18 @@ alias screen="screen -U"
 # starts a fresh shell without $TMUX, so tmux's own nesting check never fires;
 # the new control client then attaches to the pane it runs in and floods it with
 # its own %output, re-escaped on every pass.
+# On the mini itself (hostname "mini"), attaches to the local session directly.
 unalias mini 2>/dev/null
 mini() {
   if [[ -n $TMUX ]]; then
     echo "mini: already inside tmux (this window is a tmux pane); open a plain iTerm2 tab" >&2
     return 1
   fi
-  et --terminal-path /opt/homebrew/bin/etterminal 192.168.1.74 tmux -CC new -A -s main
+  if [[ $(hostname -s) == mini ]]; then
+    tmux -CC new -A -s main
+  else
+    et --terminal-path /opt/homebrew/bin/etterminal 192.168.1.74 tmux -CC new -A -s main
+  fi
 }
 
 alias fig=figlet
