@@ -196,3 +196,5 @@ rerun.txt
 # Java
 *.class
 .gstack/
+
+**/.claude/settings.local.json
