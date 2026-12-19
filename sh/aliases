@@ -62,24 +62,28 @@ alias psql='PAGER=$DOTFILES/bin/vimpager psql'
 alias screen="screen -U"
 
 # Mac mini (192.168.1.74, by IP: its name only resolves on the home LAN):
-# Eternal Terminal + iTerm2 tmux integration, session "main"
+# Eternal Terminal + iTerm2 tmux integration, session group "main"
 # --terminal-path: non-interactive ssh on the mini has no /opt/homebrew/bin; the
 # command goes after the host (et 7.1's -c is the ssh cipher, not a command)
 # Refuses inside tmux: an iTerm2 -CC window is a tmux pane on the mini, and et
 # starts a fresh shell without $TMUX, so tmux's own nesting check never fires;
 # the new control client then attaches to the pane it runs in and floods it with
 # its own %output, re-escaped on every pass.
-# On the mini itself (hostname "mini"), attaches to the local session directly.
+# Uses grouped sessions (-t main) so the mini ("main") and each remote machine
+# ("remote-<hostname>") share all windows while staying attached together; -AD
+# auto-detaches only stale clients from the same machine.
 unalias mini 2>/dev/null
 mini() {
   if [[ -n $TMUX ]]; then
     echo "mini: already inside tmux (this window is a tmux pane); open a plain iTerm2 tab" >&2
     return 1
   fi
-  if [[ $(hostname -s) == mini ]]; then
-    tmux -CC new -A -s main
+  local host
+  host=$(hostname -s | tr '.: /' '----')
+  if [[ $host == mini ]]; then
+    tmux -CC new -AD -t main -s main
   else
-    et --terminal-path /opt/homebrew/bin/etterminal 192.168.1.74 tmux -CC new -A -s main
+    et --terminal-path /opt/homebrew/bin/etterminal 192.168.1.74 tmux -CC new -AD -t main -s "remote-${host:-client}"
   fi
 }
 
