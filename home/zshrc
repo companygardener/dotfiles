@@ -126,6 +126,11 @@ chruby ruby-4.0.10
 setopt prompt_subst
 RPROMPT='%{$fg[red]%}${RUBY_VERSION}%{$reset_color%} '${RPROMPT}
 
+# Don't stat or glob paths under /Volumes while typing: on a network share
+# each keystroke would wait on a round trip. The git half of the prompt is
+# handled for those repos in ~/.gitconfig-volumes.
+ZSH_HIGHLIGHT_DIRS_BLACKLIST+=(/Volumes)
+
 # Hostname in white on red when connected over SSH
 if [[ -n $SSH_CONNECTION ]]; then
   PROMPT='%F{white}%K{red} %m %k%f '$PROMPT

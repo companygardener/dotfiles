@@ -219,3 +219,7 @@
 	clean = git-lfs clean -- %f
 [credential "https://git.heroku.com"]
 	helper = !heroku git:credentials
+
+# Keep last so it overrides the settings above.
+[includeIf "gitdir:/Volumes/"]
+  path = ~/.gitconfig-volumes

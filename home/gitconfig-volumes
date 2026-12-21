@@ -1,0 +1,12 @@
+# Included from ~/.gitconfig for repositories under /Volumes (network shares).
+#
+# Every lstat there is a network round trip, so `git status` can run for
+# minutes. The oh-my-zsh prompt runs it twice per prompt, which saturates the
+# share and stalls everything else that touches it. Turn both off; the branch
+# name still shows, since it only needs .git/HEAD.
+
+[oh-my-zsh]
+  hide-status = 1
+  hide-dirty  = 1
+
+# vim: ft=gitconfig
