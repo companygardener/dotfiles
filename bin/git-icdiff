@@ -1,0 +1,130 @@
+#!/usr/bin/env python3
+"""Side-by-side git difftool wrapper around icdiff with:
+  1. Automatic .docx -> Markdown conversion via pandoc.
+  2. Whole-word add/remove highlighting instead of character-level diffs.
+"""
+import difflib
+import os
+import re
+import runpy
+import shutil
+import subprocess
+import sys
+import tempfile
+
+TOK_RE = re.compile(r"\w+(?:['’-]\w+)*|\s+|[^\w\s]")
+STRIP_MARKERS_RE = re.compile(r"\x00[+\-^]|\x01")
+
+
+def _trim_outer_ws(marked_text):
+    """Move leading/trailing spaces outside \x00[+-]...\x01 on word spans."""
+    def fix(m):
+        op, body = m.group(1), m.group(2)
+        if not body or body.isspace():
+            return m.group(0)
+        lead = len(body) - len(body.lstrip())
+        trail = len(body) - len(body.rstrip())
+        core = body[lead:len(body) - trail if trail else len(body)]
+        return f"{body[:lead]}\x00{op}{core}\x01{body[len(body) - trail:] if trail else ''}"
+
+    return re.sub(r"\x00([+-])([^\x01]*)\x01", fix, marked_text)
+
+
+def _word_diff_pair(a_raw, b_raw):
+    a_toks = TOK_RE.findall(a_raw)
+    b_toks = TOK_RE.findall(b_raw)
+    sm = difflib.SequenceMatcher(str.isspace, a_toks, b_toks, autojunk=False)
+    out_a, out_b = [], []
+    for tag, i1, i2, j1, j2 in sm.get_opcodes():
+        sa = "".join(a_toks[i1:i2])
+        sb = "".join(b_toks[j1:j2])
+        if tag == "equal":
+            out_a.append(sa)
+            out_b.append(sb)
+        elif tag == "delete":
+            if sa:
+                out_a.append(f"\x00-{sa}\x01")
+        elif tag == "insert":
+            if sb:
+                out_b.append(f"\x00+{sb}\x01")
+        elif tag == "replace":
+            if sa:
+                out_a.append(f"\x00-{sa}\x01")
+            if sb:
+                out_b.append(f"\x00+{sb}\x01")
+
+    # Merge adjacent word removals/additions separated only by whitespace
+    la = re.sub(r"\x01(\s+)\x00-", r"\1", "".join(out_a))
+    lb = re.sub(r"\x01(\s+)\x00\+", r"\1", "".join(out_b))
+    return _trim_outer_ws(la), _trim_outer_ws(lb)
+
+
+_orig_mdiff = difflib._mdiff
+
+
+def _word_mdiff(fromlines, tolines, context=None, linejunk=None,
+                charjunk=difflib.IS_CHARACTER_JUNK):
+    for fromdata, todata, flag in _orig_mdiff(
+        fromlines, tolines, context, linejunk=linejunk, charjunk=charjunk
+    ):
+        if (
+            flag is True
+            and fromdata is not None
+            and todata is not None
+            and isinstance(fromdata[0], int)
+            and isinstance(todata[0], int)
+        ):
+            a_raw = STRIP_MARKERS_RE.sub("", fromdata[1])
+            b_raw = STRIP_MARKERS_RE.sub("", todata[1])
+            la, lb = _word_diff_pair(a_raw, b_raw)
+            yield (fromdata[0], la), (todata[0], lb), True
+        else:
+            yield fromdata, todata, flag
+
+
+def _docx_to_temp(src_path, tmp_dir, side):
+    out_path = os.path.join(tmp_dir, f"{side}.md")
+    if not src_path or src_path == "/dev/null" or not os.path.exists(src_path) or os.path.getsize(src_path) == 0:
+        open(out_path, "w", encoding="utf-8").close()
+        return out_path
+    res = subprocess.run(
+        ["pandoc", "--from=docx", "--to=gfm", "--wrap=none", "--track-changes=all", src_path],
+        capture_output=True,
+        check=True,
+    )
+    with open(out_path, "wb") as f:
+        f.write(res.stdout)
+    return out_path
+
+
+def main():
+    if len(sys.argv) not in (3, 4):
+        sys.stderr.write("Usage: git-icdiff <local> <remote> [merged]\n")
+        sys.exit(2)
+
+    local, remote = sys.argv[1], sys.argv[2]
+    merged = (sys.argv[3] if len(sys.argv) == 4 else "") or os.environ.get("MERGED") or os.environ.get("BASE") or ""
+    icdiff_bin = shutil.which("icdiff")
+    if not icdiff_bin:
+        sys.stderr.write("error: icdiff not found in PATH\n")
+        sys.exit(2)
+
+    difflib._mdiff = _word_mdiff
+
+    is_docx = any(p.lower().endswith(".docx") for p in (merged, local, remote))
+    label_a = f"a/{merged}" if merged else local
+    label_b = f"b/{merged}" if merged else remote
+
+    if is_docx:
+        with tempfile.TemporaryDirectory(prefix="git-icdiff-") as tmp_dir:
+            tl = _docx_to_temp(local, tmp_dir, "local")
+            tr = _docx_to_temp(remote, tmp_dir, "remote")
+            sys.argv = [icdiff_bin, "--line-numbers", f"--label={label_a}", f"--label={label_b}", tl, tr]
+            runpy.run_path(icdiff_bin, run_name="__main__")
+    else:
+        sys.argv = [icdiff_bin, "--line-numbers", f"--label={label_a}", f"--label={label_b}", local, remote]
+        runpy.run_path(icdiff_bin, run_name="__main__")
+
+
+if __name__ == "__main__":
+    main()

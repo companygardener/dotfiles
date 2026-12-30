@@ -46,6 +46,7 @@
   untracked = cyan
 
 [core]
+  attributesfile      = ~/.gitattributes
   deltaBaseCacheLimit = 512m
   editor              = vim -pc ':normal gg'
   eol                 = native
@@ -66,6 +67,10 @@
   tool = icdiff
   renameLimit = 1000
 
+[diff "docx"]
+  textconv = pandoc --from=docx --to=gfm --wrap=none --track-changes=all
+  cachetextconv = true
+
 [diff "pdf-html"]
   textconv=pdf2htmlex
 
@@ -73,7 +78,7 @@
   prompt = false
 
 [difftool "icdiff"]
-  cmd = icdiff --line-numbers $LOCAL $REMOTE
+  cmd = ~/.dotfiles/companygardener/bin/git-icdiff "$LOCAL" "$REMOTE" "$MERGED"
 
 [merge]
   keepbackup = false

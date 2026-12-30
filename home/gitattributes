@@ -1,6 +1,7 @@
 # Gemfile.lock merge=bundleinstall
 # db/schema.rb merge=railsschema
 
+*.docx diff=docx
 *.m diff=objc
 *.pdf diff=pdf-html
 *.rb  diff=ruby
