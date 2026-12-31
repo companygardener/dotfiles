@@ -150,3 +150,8 @@ export PATH="$HOME/.darkbloom/bin:$PATH"
 
 # Added by Antigravity CLI installer
 export PATH="/Users/erik/.local/bin:$PATH"
+
+# Homebrew curl (keg-only): supports post-quantum TLS, unlike the macOS one
+if [[ -d /opt/homebrew/opt/curl/bin ]]; then
+  export PATH="/opt/homebrew/opt/curl/bin:$PATH"
+fi
